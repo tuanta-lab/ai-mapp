@@ -73,6 +73,7 @@ fun HomeScreen(
                 iconEmoji = "📚",
                 progress = if (state.completedCount > 0) 0.35f else 0f,
                 onClick = { onOpenLesson(cont.id) },
+                locked = state.continueLessonLocked,
             )
         } else {
             Text(

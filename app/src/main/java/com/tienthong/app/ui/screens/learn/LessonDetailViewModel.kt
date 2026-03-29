@@ -6,15 +6,19 @@ import androidx.lifecycle.viewModelScope
 import com.tienthong.app.data.model.Lesson
 import com.tienthong.app.data.repository.LessonRepository
 import com.tienthong.app.data.repository.ProgressRepository
+import com.tienthong.app.utils.LessonUnlock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class LessonDetailUiState(
     val lesson: Lesson? = null,
+    val isLocked: Boolean = false,
     val isCompleted: Boolean = false,
     val quizAnswers: Map<String, Int> = emptyMap(),
 )
@@ -35,13 +39,22 @@ class LessonDetailViewModel(
         }
     }
 
+    private val categoryLessonsFlow = lessonFlow.flatMapLatest { l ->
+        if (l == null) flowOf(emptyList())
+        else lessonRepository.lessonsByCategory(l.categoryId)
+    }
+
     val uiState: StateFlow<LessonDetailUiState> = combine(
         lessonFlow,
+        categoryLessonsFlow,
         progressRepository.completedLessonIds,
         quizSelections,
-    ) { lesson, completed, answers ->
+    ) { lesson, catLessons, completed, answers ->
+        val locked = lesson != null &&
+            !LessonUnlock.isUnlocked(lesson, completed, catLessons)
         LessonDetailUiState(
             lesson = lesson,
+            isLocked = locked,
             isCompleted = completed.contains(lessonId),
             quizAnswers = answers,
         )
@@ -56,6 +69,7 @@ class LessonDetailViewModel(
     }
 
     fun completeLesson() {
+        if (uiState.value.isLocked) return
         viewModelScope.launch {
             progressRepository.markLessonCompleted(lessonId)
         }

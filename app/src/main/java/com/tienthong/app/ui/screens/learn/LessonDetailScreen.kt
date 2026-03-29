@@ -11,6 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +62,22 @@ fun LessonDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
+            if (state.isLocked) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        "Bài này đang khoá. Hãy hoàn thành bài liền trước trong cùng chủ đề để mở.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+            }
             AsyncImage(
                 model = lesson.thumbnailUrl,
                 contentDescription = null,
@@ -99,7 +117,7 @@ fun LessonDetailScreen(
                 )
             }
             val quiz = lesson.quiz
-            if (quiz != null) {
+            if (quiz != null && !state.isLocked) {
                 Spacer(Modifier.height(24.dp))
                 Text("Quiz", style = MaterialTheme.typography.titleLarge)
                 quiz.questions.forEach { q ->
@@ -128,10 +146,16 @@ fun LessonDetailScreen(
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = { viewModel.completeLesson() },
-                enabled = !state.isCompleted,
+                enabled = !state.isCompleted && !state.isLocked,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (state.isCompleted) "Đã hoàn thành" else "Đánh dấu hoàn thành")
+                Text(
+                    when {
+                        state.isLocked -> "Khoá — hoàn thành bài trước"
+                        state.isCompleted -> "Đã hoàn thành"
+                        else -> "Đánh dấu hoàn thành"
+                    },
+                )
             }
         }
     }

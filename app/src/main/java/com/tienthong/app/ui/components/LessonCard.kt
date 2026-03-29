@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,11 +35,13 @@ fun LessonCard(
     progress: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    locked: Boolean = false,
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
+            .alpha(if (locked) 0.55f else 1f)
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -70,7 +73,11 @@ fun LessonCard(
                     fontWeight = FontWeight.Medium,
                 )
                 Text(
-                    text = "$durationMinutes phút",
+                    text = if (locked) {
+                        "🔒 $durationMinutes phút · hoàn thành bài trước trong chủ đề"
+                    } else {
+                        "$durationMinutes phút"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tienthong.app.ui.components.LessonCard
+import com.tienthong.app.utils.LessonUnlock
 
 @Composable
 fun LearnScreen(
@@ -53,12 +54,18 @@ fun LearnScreen(
             items(state.lessons, key = { it.id }) { lesson ->
                 val cat = state.categories.find { it.id == lesson.categoryId }
                 val done = state.completedLessonIds.contains(lesson.id)
+                val locked = !LessonUnlock.isUnlocked(
+                    lesson,
+                    state.completedLessonIds,
+                    state.lessons,
+                )
                 LessonCard(
                     title = lesson.title,
                     durationMinutes = lesson.duration,
                     iconEmoji = cat?.iconEmoji ?: "📘",
                     progress = if (done) 1f else 0f,
                     onClick = { onLessonClick(lesson.id) },
+                    locked = locked && !done,
                 )
             }
         }
